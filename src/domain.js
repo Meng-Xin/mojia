@@ -91,10 +91,26 @@ export function expand(team, members) {
 export function library(data) {
   if (data?.version !== 1 || !Array.isArray(data.members) || !Array.isArray(data.teams))
     fail('无法读取本地配置，请检查数据版本')
-  const members = data.members.map(member)
+  const members = data.members.map((value) => {
+    const entry = member(value)
+    if (value.photo !== undefined) {
+      if (
+        typeof value.photo !== 'string' ||
+        value.photo.length > 32768 ||
+        !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(value.photo)
+      )
+        fail('头像格式无效')
+      entry.photo = value.photo
+    }
+    return entry
+  })
   const teams = data.teams.map((t) => {
     const checked = expand(t, members)
-    return { ...checked, members: checked.members.map((m) => m.id), example: t.example === true }
+    return {
+      ...checked,
+      members: checked.members.map((m) => m.id),
+      example: t.example === true,
+    }
   })
   for (const entries of [members, teams]) {
     unique(
@@ -113,7 +129,10 @@ export function remove(data, group, id) {
     const using = data.teams.find((t) => t.members.includes(id))
     if (using) fail('请先从「' + using.name + '」移除这位成员')
   }
-  return library({ ...data, [group]: data[group].filter((row) => row.id !== id) })
+  return library({
+    ...data,
+    [group]: data[group].filter((row) => row.id !== id),
+  })
 }
 export function seed() {
   const members = [
@@ -170,5 +189,11 @@ export function leader(team) {
 export function roster(team) {
   return team.members
     .filter((m) => m.id !== team.lead)
-    .map(({ id, name, description, skills, mcp }) => ({ id, name, description, skills, mcp }))
+    .map(({ id, name, description, skills, mcp }) => ({
+      id,
+      name,
+      description,
+      skills,
+      mcp,
+    }))
 }

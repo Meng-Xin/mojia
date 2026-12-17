@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-agent-teams",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "智能体团队 · 在同一对话中选择普通对话、单个智能体或团队协作。",
   "type": "module",
   "engines": {
@@ -17,6 +17,7 @@
   },
   "files": [
     "src/host.js",
+    "src/abilities.js",
     "src/turn-budget.js",
     "src/backup-store.js",
     "src/task-summary.js",
@@ -55,6 +56,7 @@
         "@deepseek-ai/dsh-api-session-controller",
         "@deepseek-ai/dsh-client-ui-model-selection",
         "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-chat",
         "@deepseek-ai/dsh-client-ui-input-trigger",
         "@deepseek-ai/dsh-client-ui-conversation"
