@@ -1,4 +1,4 @@
-import { runtimeServers, serverRows } from './abilities.js'
+import { dispatchMask, runtimeServers, serverRows } from './abilities.js'
 import { turnBudget, untilAbort } from './turn-budget.js'
 import { randomUUID } from 'node:crypto'
 import { createBackupService } from './backup-store.js'
@@ -116,6 +116,7 @@ function instructions(team) {
   return [
     '本对话已选智能体团队：' + team.name,
     quality,
+    '先做最小路由决策：简单问题直接回答，需要执行的任务立即交给合适成员，不先自行调查或反复规划；仅在确有必要时澄清。优先使用成员已选的 MCP 服务。',
     '团队目标：' + team.goal,
     acceptanceHint(team),
     !lead && allowBatch(team) ? '适合同时进行的独立分析优先一次调用 team_parallel。' + parallelRule : '',
@@ -939,6 +940,17 @@ export function installTeam(ctx, memoryDir, limits) {
       }
     }
     try {
+      // This mask belongs only to the active team. Keep the pre-mask inventory
+      // for editing and dispose the mask on mode changes, including failed binds.
+      const tools = agent.ctx.tools
+      if (tools.restrict && tools.getAll) {
+        const visible = tools.getAll(agent)
+        const deny = dispatchMask(visible, team.members)
+        if (deny.length) {
+          state.masked = deny
+          state.releases.push(tools.restrict({ deny }))
+        }
+      }
       state.releases.push(
         agent.ctx.tools.guard((exec) => {
           if (exec.agent === agent) {
@@ -1339,7 +1351,11 @@ export function installTeam(ctx, memoryDir, limits) {
         entries = ctx.get('mcpManager')?.list()
       } catch {}
       try {
-        runtime = runtimeServers(agent.ctx.tools.getAll(agent), entries)
+        const visible = agent.ctx.tools.getAll(agent)
+        const masked = active.get(agent)?.masked
+        const hidden = masked ? new Set(masked) : null
+        const restored = hidden ? ctx.tools.getAll().filter((t) => hidden.has(t.name)) : []
+        runtime = runtimeServers([...visible, ...restored], entries)
       } catch {}
       const managed = entries ? serverRows(entries) : null
       if (rawInput?.trim() === 'catalog') {

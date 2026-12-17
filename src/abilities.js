@@ -96,3 +96,12 @@ export function mergeServers(live, snapshot) {
         : live?.message || '正在读取 MCP 目录…',
   }
 }
+
+// Large tool catalogs dominate first-token latency. Never mask native tools,
+// or a service a worker needs: child scopes can inherit the root's restrictions.
+export function dispatchMask(tools, members) {
+  const mcp = tools.filter((t) => t.name.startsWith('mcp__'))
+  if (mcp.length <= 32) return []
+  const keep = new Set(members.flatMap((m) => m.mcp ?? []))
+  return mcp.map((t) => t.name).filter((name) => !keep.has(name.slice(5).split('__')[0]))
+}
