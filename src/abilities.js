@@ -63,3 +63,36 @@ export function watchServers(scope, notify) {
     await observing
   }
 }
+
+// Some integrations contribute namespaced tools directly, outside mcpManager.
+// Match the same unambiguous namespace accepted by the member tool guard.
+export function runtimeServers(tools, entries = []) {
+  const known = new Set(entries.map((e) => e.name))
+  const counts = new Map()
+  for (const { name } of tools) {
+    if (!name?.startsWith('mcp__')) continue
+    const key = name.slice(5)
+    const split = key.indexOf('__')
+    if (split < 1 || split !== key.lastIndexOf('__') || !key.slice(split + 2)) continue
+    const server = key.slice(0, split)
+    if (known.has(server) || !/^[a-zA-Z0-9_-]{1,32}$/.test(server)) continue
+    counts.set(server, (counts.get(server) ?? 0) + 1)
+  }
+  return [...counts].map(([name, n]) => ({ name, enabled: true, hint: '会话可用 · ' + n + ' 个工具' }))
+}
+
+export function mergeServers(live, snapshot) {
+  const primary = live?.verified ? live.rows : (snapshot?.managed ?? live?.rows ?? [])
+  const seen = new Set(primary.map((r) => r.name))
+  const rows = [...primary, ...(snapshot?.runtime ?? []).filter((r) => !seen.has(r.name))]
+  const verified = !!live?.verified || Array.isArray(snapshot?.managed)
+  return {
+    rows,
+    verified,
+    message: rows.length
+      ? ''
+      : verified
+        ? '当前宿主未列出 MCP 服务。'
+        : live?.message || '正在读取 MCP 目录…',
+  }
+}

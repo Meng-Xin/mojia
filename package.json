@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-agent-teams",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "智能体团队 · 在同一对话中选择普通对话、单个智能体或团队协作。",
   "type": "module",
   "engines": {

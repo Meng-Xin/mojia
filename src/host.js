@@ -1,4 +1,4 @@
-import { serverRows } from './abilities.js'
+import { runtimeServers, serverRows } from './abilities.js'
 import { turnBudget, untilAbort } from './turn-budget.js'
 import { randomUUID } from 'node:crypto'
 import { createBackupService } from './backup-store.js'
@@ -1331,9 +1331,29 @@ export function installTeam(ctx, memoryDir, limits) {
     name: 'teammcp',
     description: '刷新智能体团队 MCP 服务目录',
     recordInput: false,
-    handler: async () => {
-      const manager = ctx.get('mcpManager')
-      return manager ? success(JSON.stringify(serverRows(manager.list()))) : error('服务目录不可用')
+    handler: async ({ agent, rawInput, signal }) => {
+      let entries,
+        runtime = [],
+        skills = null
+      try {
+        entries = ctx.get('mcpManager')?.list()
+      } catch {}
+      try {
+        runtime = runtimeServers(agent.ctx.tools.getAll(agent), entries)
+      } catch {}
+      const managed = entries ? serverRows(entries) : null
+      if (rawInput?.trim() === 'catalog') {
+        try {
+          const registry = ctx.get('agentPresets')?.serviceFor(agent, 'skills') ?? ctx.get('skills')
+          const wd = ctx.get('workingDirectory')
+          const remote = wd?.host(agent.session)
+          const cwd = remote?.cwd ?? (await wd?.ensure(agent, signal))
+          const list = await registry.list({ cwd, host: remote?.id, scope: agent, signal })
+          skills = list.filter((s) => s.invocation?.modelInvocable === true).map((s) => s.name)
+        } catch {}
+        return success(JSON.stringify({ managed, runtime, skills }))
+      }
+      return success(JSON.stringify([...(managed ?? []), ...runtime]))
     },
   })
   ctx.commands.register({
