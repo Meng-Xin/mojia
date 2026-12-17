@@ -1,0 +1,72 @@
+{
+  "name": "dsh-plugin-agent-teams",
+  "version": "0.20.0",
+  "description": "智能体团队 · 在同一对话中选择普通对话、单个智能体或团队协作。",
+  "type": "module",
+  "engines": {
+    "dsh": "0.3.0-rc.2"
+  },
+  "icon": "./icon.svg",
+  "main": "./src/host.js",
+  "exports": {
+    ".": "./src/host.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "src/host.js",
+    "src/turn-budget.js",
+    "src/backup-store.js",
+    "src/task-summary.js",
+    "src/task-store.js",
+    "src/acceptance.js",
+    "src/closed-loop.js",
+    "src/context-select.js",
+    "src/team-memory.js",
+    "src/project-memory.js",
+    "src/workspace-key.js",
+    "src/candidates.js",
+    "src/suggestion-store.js",
+    "src/durable.js",
+    "src/parallel.js",
+    "src/intervention.js",
+    "src/clarify.js",
+    "src/recover.js",
+    "src/mentions.js",
+    "src/generate.js",
+    "src/report.js",
+    "src/check.js",
+    "src/repeat.js",
+    "src/domain.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-model-selection",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-input-trigger",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Meng-Xin/mojia.git"
+  },
+  "homepage": "https://github.com/Meng-Xin/mojia#readme",
+  "bugs": {
+    "url": "https://github.com/Meng-Xin/mojia/issues"
+  }
+}

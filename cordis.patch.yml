@@ -1,0 +1,3 @@
+- insert:
+    - id: agent-teams-studio
+      name: dsh-plugin-agent-teams
